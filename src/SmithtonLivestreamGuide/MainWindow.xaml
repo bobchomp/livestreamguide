@@ -202,7 +202,6 @@
                 <TextBlock Text="• Welcome to Smithton Church slide for Sundays" Style="{StaticResource SubSubBodyStyle}"/>
                 <TextBlock Text="• Church Night Livestream slide for Wednesdays" Style="{StaticResource SubSubBodyStyle}"/>
                 <TextBlock Text="• Then update the titles, making them the same as Restream" Style="{StaticResource SubBodyStyle}"/>
-                <TextBlock Text="• Make sure 'Recordings' is toggled ON" Style="{StaticResource SubBodyStyle}"/>
 
                 <TextBlock Text="Camera Position" Style="{StaticResource SubHeaderStyle}"/>
                 <TextBlock Text="• Get each camera into position" Style="{StaticResource SubBodyStyle}"/>
