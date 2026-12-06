@@ -1,8 +1,7 @@
-using System;
 using System.Globalization;
-using System.Linq;
 using System.Reflection;
-using System.Windows;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace SmithtonLivestreamGuide;
 
@@ -11,20 +10,17 @@ public partial class AboutWindow : Window
     public AboutWindow()
     {
         InitializeComponent();
-        VersionTextBlock.Text = $"Version {UpdateChecker.CurrentVersion ?? "development build"}";
-        LastUpdatedTextBlock.Text = $"Last updated: {GetBuildTimestampDisplay()}";
+        VersionText.Text = $"Version {UpdateChecker.CurrentVersion ?? "development build"}";
+        LastUpdatedText.Text = $"Last updated: {GetBuildTimestampDisplay()}";
     }
 
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
-    {
-        Close();
-    }
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => Close();
 
     // BuildTimestamp is stamped in by the release workflow (see the csproj) as a UTC
     // "yyyy-MM-ddTHH:mm:ssZ" string; shown here converted to the viewer's local time.
     private static string GetBuildTimestampDisplay()
     {
-        var raw = Assembly.GetExecutingAssembly()
+        var raw = typeof(AboutWindow).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(attribute => attribute.Key == "BuildTimestamp")?.Value;
 

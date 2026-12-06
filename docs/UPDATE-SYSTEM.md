@@ -60,7 +60,7 @@ A single core method (`CheckCoreAsync`) returns
 differently:
 
 - **`CheckForUpdateAsync`**: the silent startup check, called from
-  `MainWindow_Loaded`. It treats every failure like "up to date": being
+  `MainWindow.OnOpened`. It treats every failure like "up to date": being
   offline, rate-limited, or getting bad JSON never shows the user anything or
   blocks the guide. **Fail open** is the most important rule here. The guide
   is used during live services, and a broken update check must never stop
@@ -74,17 +74,17 @@ release has an `.exe` asset with a `browser_download_url`.
 
 ## The mandatory prompt
 
-Files: `src/SmithtonLivestreamGuide/UpdateWindow.xaml` / `.xaml.cs`
+Files: `src/SmithtonLivestreamGuide/UpdateWindow.axaml` / `.axaml.cs`
 
 When an update is found, `UpdateWindow` opens as a modal dialog
 (`ShowDialog()`, owned by the main window), so the guide underneath can't be
 used. The user can't dismiss it:
 
-- `WindowStyle="None"` removes the close button.
+- `SystemDecorations="BorderOnly"` removes the title bar and its close button.
 - The `Closing` event is cancelled unless a private `_allowClose` flag is set.
 
 Only the successful handoff path sets that flag, immediately before calling
-`Application.Current.Shutdown()`. If the flag isn't set first, the shutdown
+`App.Shutdown()`. If the flag isn't set first, the shutdown
 cancels itself.
 
 The window moves between three states by toggling visibility: a prompt with an
@@ -116,7 +116,7 @@ The running process is the exact `.exe` the installer has to overwrite. Three
 mechanisms handle this:
 
 1. **Primary:** the app shuts itself down immediately after starting the
-   installer (`UpdateWindow.xaml.cs`), which releases the file lock long
+   installer (`UpdateWindow.axaml.cs`), which releases the file lock long
    before Inno reaches its file-copy step.
 2. **Safety net:** `installer/setup.iss` sets `CloseApplications=force`, so
    Windows Restart Manager kills any process still holding the file, without
@@ -126,7 +126,7 @@ mechanisms handle this:
    silent installs too. `RestartApplications=no` stops Restart Manager from
    also relaunching the app it closed, which would open two windows.
 
-These settings are split between `UpdateWindow.xaml.cs` and `setup.iss` but
+These settings are split between `UpdateWindow.axaml.cs` and `setup.iss` but
 work as one mechanism. **Change the silent-install arguments, the `[Run]`
 flags, or the two `*Applications` settings together, never one at a time.**
 
@@ -138,8 +138,8 @@ flags, or the two `*Applications` settings together, never one at a time.**
 | `src/SmithtonLivestreamGuide/SmithtonLivestreamGuide.csproj` | Pins `InformationalVersion` to exactly `$(Version)` |
 | `src/SmithtonLivestreamGuide/UpdateChecker.cs` | GitHub API call, version parsing/comparison, silent vs interactive results |
 | `src/SmithtonLivestreamGuide/UpdateInstaller.cs` | Streamed download with progress, silent installer launch |
-| `src/SmithtonLivestreamGuide/UpdateWindow.xaml[.cs]` | Mandatory modal UI, state switching, the one legitimate close |
-| `src/SmithtonLivestreamGuide/MainWindow.xaml.cs` | Startup check (`MainWindow_Loaded`) and Help → Check for Updates |
+| `src/SmithtonLivestreamGuide/UpdateWindow.axaml[.cs]` | Mandatory modal UI, state switching, the one legitimate close |
+| `src/SmithtonLivestreamGuide/MainWindow.axaml.cs` | Startup check (`MainWindow.OnOpened`) and Help → Check for Updates |
 | `installer/setup.iss` | `CloseApplications=force`, `RestartApplications=no`, `[Run]` without `skipifsilent` |
 
 ## Principles
@@ -150,7 +150,7 @@ flags, or the two `*Applications` settings together, never one at a time.**
 - Use exactly one relaunch path.
 - Have the app release its own file lock rather than relying on being killed.
 - Show explicit progress and a retry path instead of hanging silently.
-- Keep the `DispatcherUnhandledException` handler in `App.xaml.cs` so
+- Keep the `Dispatcher.UIThread.UnhandledException` handler in `App.axaml.cs` so
   failures show an error dialog with the stack trace instead of the process
   vanishing.
 - Every release must come from the workflow. A hand-built binary with a

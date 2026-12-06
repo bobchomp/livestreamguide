@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SmithtonLivestreamGuide.AboutWindow"
+        Title="About"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="White">
+
+    <StackPanel Margin="24">
+        <TextBlock Text="Smithton Livestream Guide" FontWeight="SemiBold" FontSize="18" Foreground="#16324F" TextWrapping="Wrap"/>
+        <TextBlock x:Name="VersionText" FontSize="13" Foreground="#6B7280" Margin="0,4,0,0"/>
+        <TextBlock x:Name="LastUpdatedText" FontSize="12" Foreground="#9AA0A6" Margin="0,2,0,16"/>
+        <TextBlock TextWrapping="Wrap" FontSize="13.5" Foreground="#2B2F36" LineHeight="20"
+                   Text="A step-by-step reference for running the Smithton Free Church livestream - power on, cameras, lights, Restream, RTMP Web Player, and the go-live sequence - kept up to date automatically from GitHub Releases."/>
+        <TextBlock Text="Built by Ross Mackenzie." FontSize="13" Foreground="#6B7280" Margin="0,10,0,0"/>
+
+        <Button Classes="primary" Content="Close" Click="CloseButton_Click" HorizontalAlignment="Right" Margin="0,24,0,0"/>
+    </StackPanel>
+</Window>

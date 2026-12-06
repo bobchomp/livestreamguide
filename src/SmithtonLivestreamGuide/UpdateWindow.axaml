@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SmithtonLivestreamGuide.UpdateWindow"
+        Title="Update Available"
+        Width="440"
+        SizeToContent="Height"
+        CanResize="False"
+        SystemDecorations="BorderOnly"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="White"
+        Closing="UpdateWindow_Closing">
+
+    <StackPanel Margin="28,26,28,24">
+        <!-- Prompt state -->
+        <StackPanel x:Name="PromptPanel">
+            <TextBlock Text="Update available" FontWeight="SemiBold" FontSize="19" Foreground="#16324F"/>
+            <TextBlock Text="A newer version of the instructions is available. Please update now."
+                       FontSize="14" Foreground="#4B5563" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="20"/>
+        </StackPanel>
+
+        <!-- Progress state -->
+        <StackPanel x:Name="ProgressPanel" IsVisible="False">
+            <TextBlock Text="Update available" FontWeight="SemiBold" FontSize="19" Foreground="#16324F"/>
+            <TextBlock x:Name="StatusText" Text="Downloading update..." FontSize="14" Foreground="#4B5563" Margin="0,12,0,10"/>
+            <ProgressBar x:Name="DownloadProgress" Height="10" Minimum="0" Maximum="100" Value="0"
+                         Background="#E9EBEF" Foreground="#1E3A5F"/>
+        </StackPanel>
+
+        <!-- Error state -->
+        <StackPanel x:Name="ErrorPanel" IsVisible="False">
+            <TextBlock Text="Update failed" FontWeight="SemiBold" FontSize="19" Foreground="#8A1F1F"/>
+            <TextBlock x:Name="ErrorText" FontSize="14" Foreground="#4B5563" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="20"/>
+        </StackPanel>
+
+        <!-- Update and Retry share the click handler; only one is ever visible. -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="UpdateButton" Classes="primary" Content="Update" FontSize="14" Padding="22,9" Click="UpdateButton_Click"/>
+            <Button x:Name="RetryButton" Classes="primary" Content="Retry" FontSize="14" Padding="22,9" Click="UpdateButton_Click" IsVisible="False"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

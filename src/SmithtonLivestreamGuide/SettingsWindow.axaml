@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SmithtonLivestreamGuide.SettingsWindow"
+        Title="Settings"
+        Width="380"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="White">
+
+    <StackPanel Margin="24">
+        <TextBlock Text="Settings" FontWeight="SemiBold" FontSize="18" Foreground="#16324F"/>
+
+        <Grid ColumnDefinitions="*,Auto" Margin="0,20,0,0">
+            <TextBlock Grid.Column="0" Text="Start with Windows" FontSize="14" Foreground="#2B2F36" VerticalAlignment="Center"/>
+            <ToggleSwitch x:Name="StartWithWindowsToggle" Grid.Column="1"
+                          OnContent="" OffContent="" VerticalAlignment="Center"
+                          IsCheckedChanged="StartWithWindowsToggle_IsCheckedChanged"/>
+        </Grid>
+
+        <Button Classes="primary" Content="Close" Click="CloseButton_Click" HorizontalAlignment="Right" Margin="0,24,0,0"/>
+    </StackPanel>
+</Window>

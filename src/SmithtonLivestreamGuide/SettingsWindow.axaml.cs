@@ -1,6 +1,5 @@
-using System;
-using System.Diagnostics;
-using System.Windows;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Microsoft.Win32;
 
 namespace SmithtonLivestreamGuide;
@@ -15,28 +14,26 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
-        StartWithWindowsCheckBox.IsChecked = IsStartWithWindowsEnabled();
+        StartWithWindowsToggle.IsChecked = IsStartWithWindowsEnabled();
+        StartWithWindowsToggle.IsEnabled = OperatingSystem.IsWindows();
         _isLoaded = true;
     }
 
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
-    {
-        Close();
-    }
+    private void CloseButton_Click(object? sender, RoutedEventArgs e) => Close();
 
-    private void StartWithWindowsCheckBox_Changed(object sender, RoutedEventArgs e)
+    private async void StartWithWindowsToggle_IsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (!_isLoaded)
+        if (!_isLoaded || !OperatingSystem.IsWindows())
         {
             return;
         }
 
         try
         {
-            if (StartWithWindowsCheckBox.IsChecked == true)
+            if (StartWithWindowsToggle.IsChecked == true)
             {
                 using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true);
-                key.SetValue(RunValueName, $"\"{ExecutablePath}\"");
+                key.SetValue(RunValueName, $"\"{Environment.ProcessPath}\"");
             }
             else
             {
@@ -46,22 +43,22 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                this,
-                $"Couldn't update the Windows startup setting:\n{ex.Message}",
-                "Smithton Livestream Guide",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            StartWithWindowsCheckBox.IsChecked = IsStartWithWindowsEnabled();
+            _isLoaded = false;
+            StartWithWindowsToggle.IsChecked = IsStartWithWindowsEnabled();
+            _isLoaded = true;
+            await MessageDialog.ShowAsync(this, "Couldn't update the Windows startup setting", ex.Message);
         }
     }
 
     private static bool IsStartWithWindowsEnabled()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+
         using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, writable: false);
         var value = key?.GetValue(RunValueName) as string;
-        return value != null && string.Equals(value.Trim('"'), ExecutablePath, StringComparison.OrdinalIgnoreCase);
+        return value != null && string.Equals(value.Trim('"'), Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);
     }
-
-    private static string ExecutablePath => Process.GetCurrentProcess().MainModule!.FileName!;
 }

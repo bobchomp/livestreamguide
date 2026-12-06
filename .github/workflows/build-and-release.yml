@@ -1,7 +1,12 @@
 name: Build and Release Windows Installer
 
+# Run manually from the Actions tab on main to publish a release.
+# Pushes to any other branch run a test build only: the installer is uploaded as a
+# downloadable artifact and nothing is released, so installed copies don't update to it.
 on:
   workflow_dispatch: {}
+  push:
+    branches-ignore: [main]
 
 permissions:
   contents: write
@@ -30,15 +35,12 @@ jobs:
           echo "tag=v$version" >> $env:GITHUB_OUTPUT
           echo "build_timestamp=$buildTimestamp" >> $env:GITHUB_OUTPUT
 
-      - name: Publish app (self-contained, single file)
+      - name: Publish app (Native AOT)
         shell: pwsh
         run: >
           dotnet publish src/SmithtonLivestreamGuide/SmithtonLivestreamGuide.csproj
           -c Release
           -r win-x64
-          --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
           -p:Version=${{ steps.version.outputs.version }}
           -p:BuildTimestamp=${{ steps.version.outputs.build_timestamp }}
 
@@ -58,10 +60,17 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           & "${{ steps.inno.outputs.iscc }}" `
             /DMyAppVersion="${{ steps.version.outputs.version }}" `
-            /DPublishDir="$PWD\src\SmithtonLivestreamGuide\bin\Release\net8.0-windows\win-x64\publish" `
+            /DPublishDir="$PWD\src\SmithtonLivestreamGuide\bin\Release\net8.0\win-x64\publish" `
             installer\setup.iss
 
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmithtonLivestreamGuide-Setup-${{ steps.version.outputs.version }}
+          path: dist/*.exe
+
       - name: Create GitHub Release
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
